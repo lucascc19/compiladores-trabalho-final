@@ -4,8 +4,8 @@
 <Factor> ::= (PLUS | MINUS)* <Factor>
 <Factor> ::= <Pow>
 <Pow> ::= <Atom> (POW <Pow>)*
-<Atom> ::= INT | FLOAT | STRING | ID [LSQUARE <Exp> RSQUARE] | <ListExp> [LSQUARE <Exp> RSQUARE] | LPAR <Exp> RPAR
-<ListExp> ::= LSQUARE [ <Exp> (COMMA <Exp>)* ] RSQUARE
+<Atom> ::= INT | FLOAT | STRING | ID | <ListExp> | LPAR <Exp> RPAR
+<ListExp> ::= LSQUARE [ <Exp> (COMMA <Exp>)* ] RSQUARE    [LSQUARE INT RSQUARE]
 
 PLUS é o +
 MUL é o *

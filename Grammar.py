@@ -76,18 +76,6 @@ class Pow(Grammar):
         return NoOpBinaria.Perform(Atom(self.parser), (Consts.POW, ), Pow(self.parser)) # Faz o mesmo que EX_Pow
 
 class Atom(Grammar): # A variable from Grammar G
-    def _indexProcess(self, node):
-        ast = self.GetParserManager()
-        if self.CurrentToken().type == Consts.LSQUARE:
-            self.NextToken()
-            indexExp = ast.registry(Exp(self.parser).Rule())
-            if ast.error: return ast
-            if self.CurrentToken().type != Consts.RSQUARE:
-                return ast.fail(f"{Error.parserError}: Esperando por '{Consts.RSQUARE}'")
-            self.NextToken()
-            return ast.success(NoListAccess(node, indexExp))
-        return ast.success(node)
-
     def Rule(self):
         ast = self.GetParserManager()
         tok = self.CurrentToken()
@@ -98,18 +86,16 @@ class Atom(Grammar): # A variable from Grammar G
 
         elif tok.type == Consts.ID:
             self.NextToken()
-            # Verifica se há acesso por índice: ID[index]
-            return self._indexProcess(NoVarAccess(tok))
+            return ast.success(NoVarAccess(tok))
 
         elif tok.type == Consts.STRING:
             self.NextToken()
-            return self._indexProcess(NoString(tok))
+            return ast.success(NoString(tok))
 
         elif tok.type == Consts.LSQUARE:
             listExp = ast.registry(ListExp(self.parser).Rule())
             if ast.error: return ast
-            # Verifica se há acesso por índice após a lista: [1,2,3][0]
-            return self._indexProcess(listExp)
+            return ast.success(listExp)
 
         elif tok.type == Consts.LPAR:
             self.NextToken()
@@ -146,4 +132,17 @@ class ListExp(Grammar):
                 return ast.fail(f"{Error.parserError}: Esperando por '{Consts.COMMA}' ou '{Consts.RSQUARE}'")
             self.NextToken()
 
-        return ast.success(NoList(elementNodes))
+        # Cria o nó da lista
+        listNode = NoList(elementNodes)
+        
+        # Verifica se há acesso por índice: [LSQUARE INT RSQUARE]
+        if self.CurrentToken().type == Consts.LSQUARE:
+            self.NextToken()
+            indexExp = ast.registry(Exp(self.parser).Rule())
+            if ast.error: return ast
+            if self.CurrentToken().type != Consts.RSQUARE:
+                return ast.fail(f"{Error.parserError}: Esperando por '{Consts.RSQUARE}'")
+            self.NextToken()
+            return ast.success(NoListAccess(listNode, indexExp))
+        
+        return ast.success(listNode)
