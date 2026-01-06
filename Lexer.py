@@ -59,17 +59,15 @@ class Lexer:
             elif self.current == Consts.EQ:
                 tokens.append(Token(Consts.EQ))
                 self.__advance()
-            ##################################
-            #elif self.current == Consts.LSQUARE:
-            #    tokens.append(Token(Consts.LSQUARE))
-            #    self.__advance()
-            #elif self.current == Consts.RSQUARE:
-            #    tokens.append(Token(Consts.RSQUARE))
-            #    self.__advance()
-            #elif self.current == Consts.COMMA:
-            #    tokens.append(Token(Consts.COMMA))
-            #    self.__advance()
-            ##################################
+            elif self.current == Consts.LSQUARE:
+                tokens.append(Token(Consts.LSQUARE))
+                self.__advance()
+            elif self.current == Consts.RSQUARE:
+                tokens.append(Token(Consts.RSQUARE))
+                self.__advance()
+            elif self.current == Consts.COMMA:
+                tokens.append(Token(Consts.COMMA))
+                self.__advance()
             else:
                 self.__advance()
                 return [], Error(f"{Error.lexerError}: lex-symbol '{self.current}' fail!")
