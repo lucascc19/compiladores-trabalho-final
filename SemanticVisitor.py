@@ -131,23 +131,42 @@ class NoVarAccess(Visitor):
 		return f'({self.varNameTok})'
 
 ##############################
-"""
 class NoList(Visitor):
-	def __init__(self, tok):
-		self.elements = tok
-
-	def visit(self, operator):
-		return operator.success(TList(self.elements.value).setMemory(operator))
+	def __init__(self, elementNodes):
+		self.elementNodes = elementNodes
 
 	def visit(self, operator):
 		lValue = []
 
-		for element_node in self.elements:
+		for element_node in self.elementNodes:
 			lValue.append(operator.registry(element_node.visit(operator)))
+			if operator.error: return operator
 
 		return operator.success(TList(lValue).setMemory(operator))
 
 	def __repr__(self):
-		return f'{self.elements}'
-"""
+		return f'{self.elementNodes}'
+
+class NoListAccess(Visitor):
+	def __init__(self, listNode, indexNode):
+		self.listNode = listNode
+		self.indexNode = indexNode
+
+	def visit(self, operator):
+		lista = operator.registry(self.listNode.visit(operator))
+		if operator.error: return operator
+		
+		index = operator.registry(self.indexNode.visit(operator))
+		if operator.error: return operator
+
+		if not isinstance(lista, TList):
+			return operator.fail(Error(f"{Error.runTimeError}: Tentando acessar indice de um tipo '{Error.classNameOf(lista)}' que nao e uma lista"))
+
+		result, error = lista.getItem(index)
+		if error:
+			return operator.fail(error)
+		return operator.success(result)
+
+	def __repr__(self):
+		return f'({self.listNode}[{self.indexNode}])'
 ##############################
