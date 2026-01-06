@@ -18,6 +18,7 @@ class TValue():
 	def copy(self): return self.exceptionError(f"The 'copy()' method not suported on the {Error.classNameOf(self)} class!") #raise NotImplementedError
 
 	def exceptionError(self, error_msn: str): return None, Error(f"{Error.runTimeError}: {error_msn}")
+	def getItem(self, index): return self.exceptionError(f"The 'getItem([{index}])' method not suported on the {Error.classNameOf(self)} class!") #raise NotImplementedError
 
 	def __eq__(self, value: object) -> bool:
 		if isinstance(value, TValue):
@@ -91,7 +92,6 @@ class TString(TValue):
 		return f'"{str(self.value)}"'
 
 ##############################
-"""
 class TList(TValue):
 	def __init__(self, value):
 		self.value = value
@@ -107,8 +107,15 @@ class TList(TValue):
 		copy = TList(self.value)
 		copy.setMemory(self.memory)
 		return copy
+	
+	def getItem(self, index):
+		if isinstance(index, TNumber):
+			idx = int(index.value)
+			if 0 <= idx < len(self.value):
+				return self.value[idx], None
+			return self.exceptionError(f"Index {idx} out of range for list of size {len(self.value)}")
+		return self.exceptionError(f"List index must be a number, got {Error.classNameOf(index)}")
 
 	def __repr__(self):
 		return f"{str(self.value)}"
-"""
 ##############################

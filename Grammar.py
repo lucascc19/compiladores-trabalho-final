@@ -76,24 +76,40 @@ class Pow(Grammar):
         return NoOpBinaria.Perform(Atom(self.parser), (Consts.POW, ), Pow(self.parser)) # Faz o mesmo que EX_Pow
 
 class Atom(Grammar): # A variable from Grammar G
+    def _indexProcess(self, node):
+        ast = self.GetParserManager()
+        if self.CurrentToken().type == Consts.LSQUARE:
+            self.NextToken()
+            indexExp = ast.registry(Exp(self.parser).Rule())
+            if ast.error: return ast
+            if self.CurrentToken().type != Consts.RSQUARE:
+                return ast.fail(f"{Error.parserError}: Esperando por '{Consts.RSQUARE}'")
+            self.NextToken()
+            return ast.success(NoListAccess(node, indexExp))
+        return ast.success(node)
+
     def Rule(self):
         ast = self.GetParserManager()
         tok = self.CurrentToken()
+
         if tok.type in (Consts.INT, Consts.FLOAT):
             self.NextToken()
             return ast.success(NoNumber(tok))
+
         elif tok.type == Consts.ID:
             self.NextToken()
-            return ast.success(NoVarAccess(tok))
+            # Verifica se há acesso por índice: ID[index]
+            return self._indexProcess(NoVarAccess(tok))
+
         elif tok.type == Consts.STRING:
             self.NextToken()
-            return ast.success(NoString(tok))
-        ###################################################
-        #elif tok.type == Consts.LSQUARE:
-        #    listExp = ast.registry(ListExp(self.parser).Rule())
-        #    if (ast.error!=None): return ast
-        #    return ast.success(listExp)
-        ###################################################
+            return self._indexProcess(NoString(tok))
+
+        elif tok.type == Consts.LSQUARE:
+            listExp = ast.registry(ListExp(self.parser).Rule())
+            if ast.error: return ast
+            # Verifica se há acesso por índice após a lista: [1,2,3][0]
+            return self._indexProcess(listExp)
 
         elif tok.type == Consts.LPAR:
             self.NextToken()
@@ -104,33 +120,30 @@ class Atom(Grammar): # A variable from Grammar G
                 return ast.success(exp)
             return ast.fail(f"{Error.parserError}: Esperando por '{Consts.RPAR}'")
 
-        return ast.fail(f"{Error.parserError}: Esperado por '{Consts.INT}', '{Consts.FLOAT}', '{Consts.ID}', '{Consts.LET}', '{Consts.PLUS}', '{Consts.MINUS}', '{Consts.LPAR}', '{Consts.GRAPH}'")
+        return ast.fail(f"{Error.parserError}: Esperado por '{Consts.INT}', '{Consts.FLOAT}', '{Consts.ID}', '{Consts.LET}', '{Consts.PLUS}', '{Consts.MINUS}', '{Consts.LPAR}', '{Consts.LSQUARE}'")
 
-###################################################
-"""
+
 class ListExp(Grammar):
     def Rule(self):
         ast = self.GetParserManager()
         elementNodes = []
         self.NextToken()
 
-        if (self.CurrentToken().type == Consts.RSQUARE): # TList vazia
+        if (self.CurrentToken().type == Consts.RSQUARE): # Lista vazia
             self.NextToken()
         else:
             elementNodes.append(ast.registry(Exp(self.parser).Rule()))
-            if (ast.error!=None):
-                return ast.fail(f"{Error.parserError}: Esperando por '{Consts.RSQUARE}', '{Consts.KEYS[Consts.LET]}', '{Consts.INT}', '{Consts.FLOAT}', '{Consts.ID}', '{Consts.PLUS}', '{Consts.MINUS}', '{Consts.LPAR}', '{Consts.LSQUARE}'")
+            if ast.error:
+                return ast.fail(f"{Error.parserError}: Esperando por '{Consts.RSQUARE}', '{Consts.LET}', '{Consts.INT}', '{Consts.FLOAT}', '{Consts.ID}', '{Consts.PLUS}', '{Consts.MINUS}', '{Consts.LPAR}', '{Consts.LSQUARE}'")
 
             while (self.CurrentToken().type == Consts.COMMA):
                 self.NextToken()
 
                 elementNodes.append(ast.registry(Exp(self.parser).Rule()))
-                if (ast.error!=None): return ast
+                if ast.error: return ast
 
             if (self.CurrentToken().type != Consts.RSQUARE):
                 return ast.fail(f"{Error.parserError}: Esperando por '{Consts.COMMA}' ou '{Consts.RSQUARE}'")
             self.NextToken()
 
         return ast.success(NoList(elementNodes))
-"""
-###################################################

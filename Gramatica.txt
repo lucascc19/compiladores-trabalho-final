@@ -4,7 +4,8 @@
 <Factor> ::= (PLUS | MINUS)* <Factor>
 <Factor> ::= <Pow>
 <Pow> ::= <Atom> (POW <Pow>)*
-<Atom> ::= INT | FLOAT | STRING | ID | LPAR <Exp> RPAR
+<Atom> ::= INT | FLOAT | STRING | ID [LSQUARE <Exp> RSQUARE] | <ListExp> [LSQUARE <Exp> RSQUARE] | LPAR <Exp> RPAR
+<ListExp> ::= LSQUARE [ <Exp> (COMMA <Exp>)* ] RSQUARE
 
 PLUS é o +
 MUL é o *
@@ -13,11 +14,12 @@ MINUS é o -
 POW é o ^
 LPAR é o (
 RPAR é o )
+LSQUARE é o [
+RSQUARE é o ]
+COMMA é o ,
 INT é um inteiro qualquer
 FLOAT é um float qualquer
 ID é qualquer identificador
 LET é a palavra reservada let
 STRING algo entre aspas
 
-#<Atom> ::= INT | FLOAT | STRING | ID | <ListExp> | LPAR <Exp> RPAR
-#<ListExp> ::= LSQUARE [ <Exp> (COMMA <Exp>)* ] RSQUARE
